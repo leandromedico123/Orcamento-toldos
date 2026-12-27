@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Orçamento de Toldos</title>
+<style>
+:root{--p:#0284c7;--bg:#f1f5f9;--c:#fff;--t:#1e293b;--m:#64748b;--b:#cbd5e1;--s:#16a34a;--d:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--t);padding-bottom:40px}
+header{background:#0f172a;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
+header h1{font-size:1.2rem}
+.container{max-width:600px;margin:0 auto;padding:14px}
+.card{background:var(--c);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card-title{font-size:1rem;font-weight:700;margin-bottom:12px;color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+.fg{margin-bottom:12px}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--m)}
+input,select{width:100%;padding:12px;border:1px solid var(--b);border-radius:8px;font-size:16px;background:#fff;color:var(--t)}
+.row{display:flex;gap:10px}.row .fg{flex:1}
+.prev{background:#f8fafc;border:1px dashed var(--b);border-radius:8px;padding:12px;margin:8px 0 12px;display:flex;justify-content:space-between}
+button{width:100%;padding:14px;border:none;border-radius:8px;font-size:1rem;font-weight:700;cursor:pointer}
+.btn-p{background:var(--p);color:#fff}
+.btn-w{background:var(--s);color:#fff;margin-top:10px}
+.btn-c{background:#e2e8f0;color:var(--t);margin-top:10px;padding:10px;font-size:.9rem}
+.item{border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-bottom:10px;position:relative;background:#fafafa}
+.rem{position:absolute;top:10px;right:10px;width:28px;height:28px;padding:0;background:#fee2e2;color:var(--d);border-radius:6px}
+.tot{border-top:2px solid #e2e8f0;padding-top:12px;margin-top:12px;display:flex;justify-content:space-between;font-size:1.25rem;font-weight:800}
+</style>
+</head>
+<body>
+<header><h1>⛱️ Orçamento de Toldos</h1></header>
+<div class="container">
+<div class="card">
+<div class="card-title">1. Dados do Cliente</div>
+<div class="fg"><label>Nome do Cliente</label><input type="text" id="cli" placeholder="Ex: João Silva"></div>
+<div class="fg" style="margin:0"><label>WhatsApp (opcional)</label><input type="tel" id="tel" inputmode="tel" placeholder="Ex: 22999999999"></div>
+</div>
+<div class="card">
+<div class="card-title">2. Adicionar Toldo</div>
+<div class="fg"><label>Modelo / Material</label>
+<select id="mod" onchange="updP()">
+<option value="Toldo Fixo em Lona" data-p="250">Toldo Fixo em Lona</option>
+<option value="Toldo Retrátil (Braço)" data-p="320">Toldo Retrátil (Braço)</option>
+<option value="Toldo Cortina (Rolo)" data-p="220">Toldo Cortina (Rolo)</option>
+<option value="Cobertura Policarbonato" data-p="450">Cobertura Policarbonato</option>
+<option value="Sombrite / Tela" data-p="160">Sombrite / Tela</option>
+<option value="Outro / Personalizado" data-p="0">Outro / Personalizado</option>
+</select></div>
+<div class="fg"><label>Observação (opcional)</label><input type="text" id="obs" placeholder="Ex: Lona azul, visor transparente..."></div>
+<div class="row">
+<div class="fg"><label>Largura (m)</label><input type="number" id="lar" inputmode="decimal" step="0.01" placeholder="0,00" oninput="calc()"></div>
+<div class="fg"><label>Avanço / Altura (m)</label><input type="number" id="ava" inputmode="decimal" step="0.01" placeholder="0,00" oninput="calc()"></div>
+</div>
+<div class="row">
+<div class="fg"><label>Valor por m² (R$)</label><input type="number" id="pm2" inputmode="decimal" step="0.01" value="250" oninput="calc()"></div>
+<div class="fg"><label>Quantidade</label><input type="number" id="qtd" inputmode="numeric" value="1" oninput="calc()"></div>
+</div>
+<div class="prev"><span>Área: <strong id="pArea">0,00 m²</strong></span><span>Subtotal: <strong id="pVal">R$ 0,00</strong></span></div>
+<button class="btn-p" onclick="add()">+ Adicionar ao Orçamento</button>
+</div>
+<div class="card">
+<div class="card-title">3. Resumo do Orçamento</div>
+<div id="lista" style="text-align:center;color:var(--m);font-size:.9rem;padding:12px 0">Nenhum toldo adicionado.</div>
+<div class="row" style="margin-top:12px">
+<div class="fg"><label>Frete / Instalação (R$)</label><input type="number" id="adi" inputmode="decimal" step="0.01" value="0" oninput="render()"></div>
+<div class="fg"><label>Desconto (R$)</label><input type="number" id="des" inputmode="decimal" step="0.01" value="0" oninput="render()"></div>
+</div>
+<div class="tot"><span>TOTAL:</span><span id="vTot">R$ 0,00</span></div>
+<button class="btn-w" onclick="wpp()">Enviar pelo WhatsApp</button>
+<button class="btn-c" onclick="limpar()">Limpar Orçamento</button>
+</div>
+</div>
+<script>
+let itens=[];
+const fmt=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function updP(){const s=document.getElementById('mod'),p=s.options[s.selectedIndex].dataset.p;if(p>0)document.getElementById('pm2').value=p;calc()}
+function calc(){const l=+document.getElementById('lar').value||0,a=+document.getElementById('ava').value||0,p=+document.getElementById('pm2').value||0,q=+document.getElementById('qtd').value||1,ar=l*a*q;document.getElementById('pArea').innerText=ar.toFixed(2).replace('.',',')+' m²';document.getElementById('pVal').innerText=fmt(ar*p)}
+function add(){const m=document.getElementById('mod').value,o=document.getElementById('obs').value.trim(),l=+document.getElementById('lar').value||0,a=+document.getElementById('ava').value||0,p=+document.getElementById('pm2').value||0,q=+document.getElementById('qtd').value||1;if(l<=0||a<=0)return alert('Preencha largura e avanço.');const ar=l*a*q;itens.push({id:Date.now(),m,o,l,a,p,q,ar,sub:ar*p});document.getElementById('lar').value='';document.getElementById('ava').value='';document.getElementById('obs').value='';document.getElementById('qtd').value='1';calc();render()}
+function rem(id){itens=itens.filter(i=>i.id!==id);render()}
+function render(){const el=document.getElementById('lista'),ad=+document.getElementById('adi').value||0,de=+document.getElementById('des').value||0;if(!itens.length){el.innerHTML='Nenhum toldo adicionado.';el.style.textAlign='center'}else{el.style.textAlign='left';el.innerHTML=itens.map(i=>`<div class="item"><button class="rem" onclick="rem(${i.id})">✕</button><strong>${i.q}x ${i.m} - ${fmt(i.sub)}</strong><div style="font-size:.85rem;color:#64748b;margin-top:4px">${i.l.toFixed(2).replace('.',',')}m x ${i.a.toFixed(2).replace('.',',')}m (${i.ar.toFixed(2).replace('.',',')} m²) • ${fmt(i.p)}/m²${i.o?'<br>Obs: '+i.o:''}</div></div>`).join('')}const tot=Math.max(0,itens.reduce((s,i)=>s+i.sub,0)+ad-de);document.getElementById('vTot').innerText=fmt(tot)}
+function wpp(){if(!itens.length)return alert('Adicione um item primeiro.');const c=document.getElementById('cli').value.trim()||'Cliente',t=document.getElementById('tel').value.replace(/\D/g,''),ad=+document.getElementById('adi').value||0,de=+document.getElementById('des').value||0;let txt=`*ORÇAMENTO DE TOLDOS*\n*Cliente:* ${c}\n------------------\n`;itens.forEach((i,n)=>{txt+=`*${n+1}. ${i.q}x ${i.m}*\nMedidas: ${i.l.toFixed(2).replace('.',',')}m x ${i.a.toFixed(2).replace('.',',')}m (${i.ar.toFixed(2).replace('.',',')} m²)\n${i.o?'Obs: '+i.o+'\n':''}Valor: ${fmt(i.sub)}\n\n`});txt+=`------------------\n`;if(ad>0)txt+=`Frete/Instalação: ${fmt(ad)}\n`;if(de>0)txt+=`Desconto: -${fmt(de)}\n`;txt+=`*TOTAL: ${document.getElementById('vTot').innerText}*`;const num=t.length>=10&&!t.startsWith('55')?'55'+t:t;window.open(num?`https://wa.me{num}?text=${encodeURIComponent(txt)}`:`https://wa.me{encodeURIComponent(txt)}`,'_blank')}
+function limpar(){if(confirm('Limpar orçamento?')){itens=[];document.getElementById('cli').value='';document.getElementById('tel').value='';document.getElementById('adi').value='0';document.getElementById('des').value='0';render()}}
+</script>
+</body>
+</html>
